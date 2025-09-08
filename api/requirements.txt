@@ -1,0 +1,31 @@
+# Django and Django REST Framework
+Django>=4.2.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+
+# Core dependencies from the diffuser
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Diffusers and transformers
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
+
+# Image processing
+Pillow>=9.0.0
+numpy>=1.21.0
+
+# Optional performance optimizations
+xformers>=0.0.20  # For memory efficient attention
+flash-attn>=2.0.0  # For faster attention (optional)
+
+# Utilities
+psutil>=5.9.0
+tqdm>=4.64.0
+
+# Additional Django utilities
+python-decouple>=3.8
+celery>=5.3.0  # For background tasks
+redis>=4.5.0  # For Celery broker
