@@ -174,6 +174,9 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 
+# Auto-start Celery worker with Django (development only)
+AUTO_START_CELERY = config('AUTO_START_CELERY', default=True, cast=bool)
+
 # Model paths - pointing to the models directory
 MODEL_PATH = config('MODEL_PATH', default='../models/GALGen_pruned.safetensors')
 DIFFUSER_SCRIPT_PATH = config('DIFFUSER_SCRIPT_PATH', default='../dreambees-diffuser/src/final_working_diffuser.py')
