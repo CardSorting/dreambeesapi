@@ -1,76 +1,72 @@
 #!/usr/bin/env python3
 """
-Quick test for DreamBees API setup
+Quick test for DreamBees API
 """
 
 import requests
-import time
-import subprocess
-import sys
+import json
 
-def test_server():
-    """Test if server is running"""
-    print("🔍 Testing server...")
+def test_api():
+    base_url = "https://api.dreambeesart.com/api/v1"
     
-    # Wait a bit for server to start
-    time.sleep(3)
-    
-    try:
-        response = requests.get("http://localhost:8000/api/v1/health/", timeout=5)
-        if response.status_code == 200:
-            print("✅ Server is running!")
-            print(f"   Response: {response.json()}")
-            return True
-        else:
-            print(f"❌ Server returned HTTP {response.status_code}")
-            return False
-    except Exception as e:
-        print(f"❌ Server not responding: {e}")
-        return False
-
-def test_network():
-    """Test network access"""
-    print("🔍 Testing network access...")
-    
-    try:
-        response = requests.get("http://192.168.1.138:8000/api/v1/health/", timeout=5)
-        if response.status_code == 200:
-            print("✅ Network access working!")
-            return True
-        else:
-            print(f"❌ Network access failed: HTTP {response.status_code}")
-            return False
-    except Exception as e:
-        print(f"❌ Network access failed: {e}")
-        return False
-
-def main():
-    print("🚀 Quick DreamBees API Test")
+    print("🚀 DreamBees API - Quick Test")
     print("=" * 40)
     
-    # Test server
-    server_ok = test_server()
+    # Test 1: Health Check
+    print("\n1️⃣ Health Check...")
+    try:
+        response = requests.get(f"{base_url}/health/", timeout=10)
+        if response.status_code == 200:
+            print("✅ Health check passed")
+            print(f"   Status: {response.json()}")
+        else:
+            print(f"❌ Health check failed: {response.status_code}")
+            return False
+    except Exception as e:
+        print(f"❌ Health check error: {e}")
+        return False
     
-    # Test network
-    network_ok = test_network()
-    
-    print("\n" + "=" * 40)
-    print("📊 RESULTS")
-    print("=" * 40)
-    print(f"Server: {'✅' if server_ok else '❌'}")
-    print(f"Network: {'✅' if network_ok else '❌'}")
-    
-    if server_ok and network_ok:
-        print("\n🎉 SUCCESS! Your API is working!")
-        print("🌐 Access URLs:")
-        print("   Local: http://localhost:8000")
-        print("   Network: http://192.168.1.138:8000")
-        print("   Public: http://YOUR_PUBLIC_IP:8000 (after port forwarding)")
-    else:
-        print("\n⚠️  Some issues detected. Check the errors above.")
-    
-    return server_ok and network_ok
+    # Test 2: Simple Image Generation
+    print("\n2️⃣ Image Generation...")
+    try:
+        payload = {
+            "prompt": "A simple test image",
+            "width": 256,
+            "height": 256,
+            "num_inference_steps": 10,
+            "guidance_scale": 7.5
+        }
+        
+        print(f"   Prompt: {payload['prompt']}")
+        print(f"   Size: {payload['width']}x{payload['height']}")
+        
+        response = requests.post(
+            f"{base_url}/generate/",
+            json=payload,
+            timeout=60
+        )
+        
+        if response.status_code == 201:
+            print("✅ Image generated successfully!")
+            result = response.json()
+            print(f"   Generation time: {result.get('generation_time', 'unknown')}s")
+            print(f"   Image URL: {result.get('image_url', 'unknown')}")
+            return True
+        else:
+            print(f"❌ Image generation failed: {response.status_code}")
+            print(f"   Error: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Image generation error: {e}")
+        return False
 
 if __name__ == "__main__":
-    success = main()
-    sys.exit(0 if success else 1)
+    success = test_api()
+    
+    print("\n" + "=" * 40)
+    if success:
+        print("🎉 SUCCESS! API is working!")
+    else:
+        print("❌ Some tests failed.")
+    print("=" * 40)
