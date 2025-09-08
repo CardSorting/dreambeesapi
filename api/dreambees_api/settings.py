@@ -64,8 +64,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': config('DB_NAME', default='dreambees'),
-        'USER': config('DB_USER', default='postgres'),
-        'PASSWORD': config('DB_PASSWORD', default='63dc28340a274244a92ed6c148498adb'),
+        'USER': config('DB_USER', default='dreambees_api'),
+        'PASSWORD': config('DB_PASSWORD', default='SmUPvv!TgQ6zj3*dKcp0N48sbwGBRUp5'),
         'HOST': config('DB_HOST', default='localhost'),
         'PORT': config('DB_PORT', default='5432'),
     }
