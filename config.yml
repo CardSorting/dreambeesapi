@@ -1,0 +1,7 @@
+tunnel: dreambees-api
+credentials-file: C:\Users\media\.cloudflared\64fc656c-6500-4f45-910a-a742abc52ec0.json
+
+ingress:
+  - hostname: api.dreambeesart.com
+    service: http://localhost:8000
+  - service: http_status:404

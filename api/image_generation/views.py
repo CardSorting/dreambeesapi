@@ -10,10 +10,11 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.db import transaction
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiExample
 from drf_spectacular.types import OpenApiTypes
 
@@ -51,6 +52,7 @@ logger = logging.getLogger(__name__)
 )
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
 def health_check(request):
     """Health check endpoint"""
     return Response({
@@ -85,6 +87,7 @@ def health_check(request):
 )
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@throttle_classes([AnonRateThrottle])
 def system_status(request):
     """Get system status and model information"""
     try:
@@ -143,7 +146,8 @@ def system_status(request):
 )
 class GenerateImageView(APIView):
     """Generate a single image"""
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny]  # Change to [IsAuthenticated] for production
+    throttle_classes = [AnonRateThrottle, UserRateThrottle]
     
     def post(self, request):
         """Generate a single image"""
@@ -290,7 +294,8 @@ class GenerateImageView(APIView):
     ]
 )
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([AllowAny])  # Change to [IsAuthenticated] for production
+@throttle_classes([UserRateThrottle])
 def load_model(request):
     """Load the diffuser model"""
     try:
@@ -330,7 +335,8 @@ def load_model(request):
     ]
 )
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([AllowAny])  # Change to [IsAuthenticated] for production
+@throttle_classes([UserRateThrottle])
 def unload_model(request):
     """Unload the diffuser model"""
     try:
