@@ -14,12 +14,41 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiExample
+from drf_spectacular.types import OpenApiTypes
 
 from .models import GenerationRequest, GeneratedImage
 from .diffuser_service import diffuser_service
+from .serializers import (
+    ImageGenerationRequestSerializer,
+    ImageGenerationResponseSerializer,
+    SystemStatusSerializer,
+    HealthCheckSerializer,
+    ModelLoadRequestSerializer,
+    ModelResponseSerializer
+)
 
 logger = logging.getLogger(__name__)
 
+@extend_schema(
+    operation_id='health_check',
+    summary='Health Check',
+    description='Check if the API is running and healthy',
+    tags=['Health'],
+    responses={
+        200: HealthCheckSerializer,
+    },
+    examples=[
+        OpenApiExample(
+            'Healthy Response',
+            value={
+                'status': 'healthy',
+                'timestamp': '2024-01-01T12:00:00Z',
+                'version': '1.0.0'
+            }
+        )
+    ]
+)
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def health_check(request):
@@ -30,6 +59,30 @@ def health_check(request):
         'version': '1.0.0'
     })
 
+@extend_schema(
+    operation_id='system_status',
+    summary='System Status',
+    description='Get system status and AI model information',
+    tags=['Health'],
+    responses={
+        200: SystemStatusSerializer,
+        500: OpenApiTypes.OBJECT,
+    },
+    examples=[
+        OpenApiExample(
+            'System Status Response',
+            value={
+                'model_loaded': True,
+                'model_name': 'GALGen',
+                'model_path': '/path/to/model.safetensors',
+                'device': 'cuda',
+                'memory_available': 8192.0,
+                'memory_used': 2048.0,
+                'uptime': 3600.0
+            }
+        )
+    ]
+)
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def system_status(request):
@@ -44,6 +97,50 @@ def system_status(request):
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
+@extend_schema_view(
+    post=extend_schema(
+        operation_id='generate_image',
+        summary='Generate Image',
+        description='Generate an image using AI diffusion models based on a text prompt',
+        tags=['Image Generation'],
+        request=ImageGenerationRequestSerializer,
+        responses={
+            201: ImageGenerationResponseSerializer,
+            400: OpenApiTypes.OBJECT,
+            500: OpenApiTypes.OBJECT,
+            503: OpenApiTypes.OBJECT,
+        },
+        examples=[
+            OpenApiExample(
+                'Basic Image Generation',
+                value={
+                    'prompt': 'A beautiful sunset over mountains',
+                    'negative_prompt': 'blurry, low quality',
+                    'width': 512,
+                    'height': 512,
+                    'guidance_scale': 7.5,
+                    'num_inference_steps': 20,
+                    'scheduler_type': 'euler_a',
+                    'quality_mode': 'balanced'
+                }
+            ),
+            OpenApiExample(
+                'High Quality Generation',
+                value={
+                    'prompt': 'A detailed portrait of a cat wearing a crown',
+                    'negative_prompt': 'blurry, distorted, low quality',
+                    'width': 1024,
+                    'height': 1024,
+                    'guidance_scale': 10.0,
+                    'num_inference_steps': 50,
+                    'seed': 42,
+                    'scheduler_type': 'dpm_2_k',
+                    'quality_mode': 'quality'
+                }
+            )
+        ]
+    )
+)
 class GenerateImageView(APIView):
     """Generate a single image"""
     permission_classes = [AllowAny]
@@ -170,6 +267,28 @@ class GenerateImageView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+@extend_schema(
+    operation_id='load_model',
+    summary='Load AI Model',
+    description='Load the AI diffusion model into memory for image generation',
+    tags=['Model Management'],
+    request=ModelLoadRequestSerializer,
+    responses={
+        200: ModelResponseSerializer,
+        500: ModelResponseSerializer,
+    },
+    examples=[
+        OpenApiExample(
+            'Load Model Request',
+            value={
+                'config': {
+                    'device': 'cuda',
+                    'low_memory_mode': False
+                }
+            }
+        )
+    ]
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def load_model(request):
@@ -192,6 +311,24 @@ def load_model(request):
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
+@extend_schema(
+    operation_id='unload_model',
+    summary='Unload AI Model',
+    description='Unload the AI diffusion model from memory to free up resources',
+    tags=['Model Management'],
+    responses={
+        200: ModelResponseSerializer,
+        500: ModelResponseSerializer,
+    },
+    examples=[
+        OpenApiExample(
+            'Unload Model Response',
+            value={
+                'message': 'Model unloaded successfully'
+            }
+        )
+    ]
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def unload_model(request):

@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
     'corsheaders',
     'image_generation',
 ]
@@ -109,6 +110,46 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# OpenAPI/Swagger settings
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'DreamBees API',
+    'DESCRIPTION': 'AI-powered image generation API using diffusion models',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SCHEMA_PATH_PREFIX': '/api/v1/',
+    'TAGS': [
+        {'name': 'Health', 'description': 'Health check and system status endpoints'},
+        {'name': 'Model Management', 'description': 'AI model loading and unloading operations'},
+        {'name': 'Image Generation', 'description': 'Generate images using AI diffusion models'},
+    ],
+    'CONTACT': {
+        'name': 'DreamBees API Support',
+        'email': 'support@dreambees.com',
+    },
+    'LICENSE': {
+        'name': 'MIT License',
+    },
+    'EXTERNAL_DOCS': {
+        'description': 'DreamBees Documentation',
+        'url': 'https://docs.dreambees.com',
+    },
+    'SWAGGER_UI_SETTINGS': {
+        'deepLinking': True,
+        'persistAuthorization': True,
+        'displayOperationId': True,
+        'filter': True,
+        'showExtensions': True,
+        'showCommonExtensions': True,
+    },
+    'REDOC_UI_SETTINGS': {
+        'hideDownloadButton': False,
+        'expandResponses': '200,201',
+        'pathInMiddlePanel': True,
+    },
 }
 
 # CORS settings
