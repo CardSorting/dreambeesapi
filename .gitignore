@@ -80,3 +80,16 @@ api/logs/
 POSTGRESQL_SECURITY_COMPLETE.md
 POSTGRESQL_SECURITY_GUIDE.md
 POSTGRESQL_MIGRATION_COMPLETE.md
+# Security: never commit secrets, env files, or private keys
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+*firebase-adminsdk*.json
+firebase-credentials.json
